@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى رفيقة الدرب 💌</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #fff0f5 0%, #ffd6e0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* العنوان التوجيهي */
+        .instruction {
+            color: #a4133c;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 35px;
+            animation: pulse 1.8s infinite;
+            transition: opacity 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
+
+        /* حاوية الظرف */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 210px;
+            cursor: pointer;
+            transition: transform 0.6s ease;
+            margin-top: 40px;
+        }
+
+        .envelope-wrapper:hover:not(.open) {
+            transform: translateY(-6px);
+        }
+
+        /* جسم الظرف الخلفي */
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #d90429;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 15px 35px rgba(164, 19, 60, 0.3);
+            z-index: 1;
+        }
+
+        /* غطاء الظرف العلوي (المثلث اللي بيفتح) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 115px solid #ff4d6d;
+            transform-origin: top;
+            transition: transform 0.7s ease, z-index 0.3s ease;
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+        }
+
+        /* جيب الظرف الأمامي (الجوانب والأسفل) */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid #ef233c;
+            border-right: 160px solid #e01e37;
+            border-bottom: 115px solid #c9184a;
+            border-top: 95px solid transparent;
+            border-radius: 0 0 14px 14px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* النص المكتوب على الظرف من بره */
+        .envelope-label {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.95);
+            color: #a4133c;
+            padding: 6px 22px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        /* ختم القلب الأحمر في منتصف الظرف */
+        .heart-seal {
+            position: absolute;
+            top: 95px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 46px;
+            height: 46px;
+            background: #fff0f3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            z-index: 5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        /* ورقة الرسالة داخل الظرف */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 290px;
+            height: 185px;
+            background: #fffdf9;
+            border-radius: 10px;
+            padding: 18px 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+            z-index: 2;
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+            border: 1px solid #ffccd5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .letter p {
+            font-size: 13.5px;
+            line-height: 1.75;
+            color: #3d0c18;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.5s;
+        }
+
+        /* --- حالة الفتح (Open State) --- */
+        .envelope-wrapper.open {
+            transform: translateY(115px);
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .heart-seal,
+        .envelope-wrapper.open .envelope-label {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+
+        .envelope-wrapper.open .letter {
+            bottom: 110px;
+            width: min(90vw, 370px);
+            height: auto;
+            min-height: 250px;
+            z-index: 6;
+            padding: 24px 20px;
+            box-shadow: 0 20px 45px rgba(164, 19, 60, 0.25);
+        }
+
+        .envelope-wrapper.open .letter p {
+            opacity: 1;
+            font-size: 15px;
+        }
+
+        /* القلوب المتطايرة عند الفتح */
+        .floating-heart {
+            position: fixed;
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 3s ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-280px) scale(1.4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="instruction" id="hintText">دوسي على الظرف عشان تفتحيه 💌</div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+        <div class="envelope-back"></div>
+        <div class="envelope-flap"></div>
+        
+        <!-- ورقة الرسالة -->
+        <div class="letter">
+            <p>
+                وجودك في حياتي هو أحلى حاجة حصلتلي بجد.. أنتِ مش بس حبيبتي، أنتِ السبب اللي بيخليني عايز أنجح وأوصل لكل أحلامي عشان أكون دايماً قد وجودك جنبي. حبيت أعملك الحاجة البسيطة دي بإيدي عشان أقولك إنك دايماً في بالي وقلبي، وإني علشانك مستعد أعمل أي حاجة في الدنيا.. بحبك أوي يا كرملتشي ❤️
+            </p>
+        </div>
+
+        <div class="envelope-front"></div>
+        <div class="heart-seal">❤️</div>
+        <div class="envelope-label">إلى رفيقة الدرب 💌</div>
+    </div>
+
+    <script>
+        let isOpened = false;
+
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const hint = document.getElementById('hintText');
+
+            if (!isOpened) {
+                envelope.classList.add('open');
+                hint.style.opacity = '0';
+                isOpened = true;
+                spawnCelebrationHearts();
+            } else {
+                // لو دوست تاني تقفل الظرف أو تطلع قلوب زيادة
+                spawnCelebrationHearts();
+            }
+        }
+
+        function spawnCelebrationHearts() {
+            const emojis = ['❤️', '💖', '💌', '✨', '🌹'];
+            for (let i = 0; i < 18; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('floating-heart');
+                    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    heart.style.left = (15 + Math.random() * 70) + 'vw';
+                    heart.style.top = (55 + Math.random() * 25) + 'vh';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 3000);
+                }, i * 110);
+            }
+        }
+    </script>
+
+</body>
+</html>
